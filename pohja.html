@@ -38,7 +38,7 @@ const clock=t=>t.replace(':','.');
 function show(){
  // Helsingin aika muodossa "2026-12-30 23:48", vertailukelpoinen ottelun ajan kanssa
  const now=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Helsinki'}).slice(0,16),today=now.slice(0,10);
- const e=at(today);e.setUTCDate(e.getUTCDate()+7);const end=e.toISOString().slice(0,10);
+ const e=at(today);e.setUTCDate(e.getUTCDate()+6);const end=e.toISOString().slice(0,10);
  const G=DATA.games.filter(g=>g[1]+' '+g[2]>=now&&g[1]<=end),next=G[0]||DATA.games.find(g=>g[1]+' '+g[2]>=now);
  $('count').textContent=G.length;
  $('desc').textContent=(G.length==1?'tuleva peli':'tulevaa peliä')+' '+day(today,dm)+'–'+day(end,dm);
