@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="fi"><head><meta charset="utf-8"><title>U20 SM-liigan pelit</title>
-<meta name="claude:search" content="Jääkiekon U20 SM-sarjan (entinen U20 SM-liiga) tulevat ottelut seuraavan viikon ajalta päivittäin: kellonaika, joukkueet ja halli. Ottelut on tallennettu sivuun Leijonien tulospalvelusta. Kuvituksena jääkiekkokaukalo.">
+<html lang="fi"><head><meta charset="utf-8"><title>{{OTSIKKO}}</title>
+<meta name="claude:search" content="{{OTSIKKO}}: jääkiekkosarjan tulevat ottelut seuraavan viikon ajalta päivittäin: kellonaika, joukkueet ja halli. Ottelut on tallennettu sivuun Leijonien tulospalvelusta. Kuvituksena jääkiekkokaukalo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
@@ -27,9 +27,9 @@ footer{color:var(--soft);font-size:14px}footer a{color:inherit}
 <ellipse cx="500" cy="98" rx="120" ry="34" fill="none" stroke="#1f5fa8" stroke-width="5"/>
 <path d="M590 112v7a26 8 0 0 0 52 0v-7z" fill="#0a1218"/><ellipse cx="616" cy="112" rx="26" ry="8" fill="#26343f"/>
 </svg>
-<div class="w"><h1>U20 SM-liigan pelit</h1><div id="count">–</div><p id="desc"></p><p id="next"></p></div></header>
+<div class="w"><h1>{{OTSIKKO}}</h1><div id="count">–</div><p id="desc"></p><p id="next"></p></div></header>
 <main id="days"></main>
-<footer class="w"><p>U20 SM-liigan nykyinen nimi on U20 SM-sarja. Ottelut haettu <span id="got"></span> <a href="https://tulospalvelu.leijonat.fi/">Leijonien tulospalvelusta</a>. Sen jälkeen tehdyt muutokset eivät näy täällä: tarkista aika ottelun linkistä. Epävirallinen sivu.</p></footer>
+<footer class="w"><p>{{ALKU}} Ottelut haettu <span id="got"></span> <a href="https://tulospalvelu.leijonat.fi/">Leijonien tulospalvelusta</a>. Sen jälkeen tehdyt muutokset eivät näy täällä: tarkista aika ottelun linkistä. Epävirallinen sivu.</p></footer>
 <script>{
 const DATA=/*DATA*/;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -43,8 +43,10 @@ function show(){
  $('count').textContent=G.length;
  $('desc').textContent=(G.length==1?'tuleva peli':'tulevaa peliä')+' '+day(today,dm)+'–'+day(end,dm);
  $('next').textContent=next?`Seuraavaksi ${day(next[1],{weekday:'short',...dm})} klo ${clock(next[2])}: ${next[3]} – ${next[4]}`:'Ei tulevia otteluita tallennetuissa tiedoissa.';
- $('days').innerHTML=[...new Set(G.map(g=>g[1]))].map(d=>{const n=day(d,{weekday:'long',...dm});
-  return `<section class="w"><h2>${n[0].toUpperCase()+n.slice(1)}</h2>${G.filter(g=>g[1]==d).map(g=>`<a class="g" href="https://tulospalvelu.leijonat.fi/game?season=${+DATA.season}&gameid=${+g[0]}&lang=fi"><time>${esc(clock(g[2]))}</time><b>${esc(g[3])} – ${esc(g[4])}</b><span>${esc(g[5])}</span></a>`).join('')}</section>`}).join('');
+ // Tyhjällä viikolla näytetään seuraava pelipäivä
+ const L=G.length||!next?G:DATA.games.filter(g=>g[1]==next[1]);
+ $('days').innerHTML=[...new Set(L.map(g=>g[1]))].map(d=>{const n=day(d,{weekday:'long',...dm});
+  return `<section class="w"><h2>${n[0].toUpperCase()+n.slice(1)}</h2>${L.filter(g=>g[1]==d).map(g=>`<a class="g" href="https://tulospalvelu.leijonat.fi/game?season=${+DATA.season}&gameid=${+g[0]}&lang=fi"><time>${esc(clock(g[2]))}</time><b>${esc(g[3])} – ${esc(g[4])}</b><span>${esc(g[5])}</span></a>`).join('')}</section>`}).join('');
 }
 $('got').textContent=DATA.fetched;show();setInterval(show,6e4);
 }</script></body></html>
