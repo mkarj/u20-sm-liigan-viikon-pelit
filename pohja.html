@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fi"><head><meta charset="utf-8"><title>{{OTSIKKO}}</title>
-<meta name="claude:search" content="{{OTSIKKO}}: jääkiekkosarjan tulevat ottelut seuraavan viikon ajalta päivittäin: kellonaika, joukkueet ja halli. Ottelut on tallennettu sivuun Leijonien tulospalvelusta. Kuvituksena jääkiekkokaukalo.">
+<meta name="claude:search" content="{{OTSIKKO}}: jääkiekkosarjan tulevat ottelut seuraavan kahden viikon ajalta päivittäin: kellonaika, joukkueet ja halli. Ottelut on tallennettu sivuun Leijonien tulospalvelusta. Kuvituksena jääkiekkokaukalo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
 <style>
@@ -38,12 +38,12 @@ const clock=t=>t.replace(':','.');
 function show(){
  // Helsingin aika muodossa "2026-12-30 23:48", vertailukelpoinen ottelun ajan kanssa
  const now=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Helsinki'}).slice(0,16),today=now.slice(0,10);
- const e=at(today);e.setUTCDate(e.getUTCDate()+6);const end=e.toISOString().slice(0,10);
+ const e=at(today);e.setUTCDate(e.getUTCDate()+13);const end=e.toISOString().slice(0,10);
  const G=DATA.games.filter(g=>g[1]+' '+g[2]>=now&&g[1]<=end),next=G[0]||DATA.games.find(g=>g[1]+' '+g[2]>=now);
  $('count').textContent=G.length;
  $('desc').textContent=(G.length==1?'tuleva peli':'tulevaa peliä')+' '+day(today,dm)+'–'+day(end,dm);
  $('next').textContent=next?`Seuraavaksi ${day(next[1],{weekday:'short',...dm})} klo ${clock(next[2])}: ${next[3]} – ${next[4]}`:'Ei tulevia otteluita tallennetuissa tiedoissa.';
- // Tyhjällä viikolla näytetään seuraava pelipäivä
+ // Jos jaksolla ei ole pelejä, näytetään seuraava pelipäivä
  const L=G.length||!next?G:DATA.games.filter(g=>g[1]==next[1]);
  $('days').innerHTML=[...new Set(L.map(g=>g[1]))].map(d=>{const n=day(d,{weekday:'long',...dm});
   return `<section class="w"><h2>${n[0].toUpperCase()+n.slice(1)}</h2>${L.filter(g=>g[1]==d).map(g=>`<a class="g" href="https://tulospalvelu.leijonat.fi/game?season=${+DATA.season}&gameid=${+g[0]}&lang=fi"><time>${esc(clock(g[2]))}</time><b>${esc(g[3])} – ${esc(g[4])}</b><span>${esc(g[5])}</span></a>`).join('')}</section>`}).join('');

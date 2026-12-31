@@ -1,8 +1,7 @@
-name: Päivitä ottelut
+name: Julkaise sivut
 
+# Ottelut haetaan muualla (paivita.py), koska tulospalvelu estää osan GitHubin palvelimista.
 on:
-  schedule:
-    - cron: "23 3 * * *" # UTC: Suomessa talvella 5.23, kesällä 6.23
   workflow_dispatch:
   push:
     branches: [main]
@@ -12,37 +11,19 @@ concurrency:
   group: paivita
 
 jobs:
-  hae:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-      # Push julkaisee repossa olevat sivut sellaisinaan, muut ajot hakevat ottelut ensin
-      - if: github.event_name != 'push'
-        run: python3 paivita.py
-      - name: Tallenna index.html repoon
-        if: github.event_name != 'push'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html "*/index.html"
-          git diff --cached --quiet || git commit -m "Päivitä ottelut"
-          git push
-      - run: mkdir _site && cp --parents index.html */index.html _site/
-      - uses: actions/upload-pages-artifact@v5
-
   julkaise:
-    needs: hae
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+      - run: mkdir _site && cp --parents index.html */index.html _site/
+      - uses: actions/upload-pages-artifact@v5
       - id: pages
         uses: actions/deploy-pages@v5
