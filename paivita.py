@@ -3,8 +3,11 @@ import datetime, json, pathlib, subprocess, zoneinfo
 SEASON, SUBSERIE = 2027, 3282  # kausi 2026-27, runkosarja
 url = ("https://tulospalvelu.leijonat.fi/helpers/getgames?dwl=0&season=%d&subSerieId=%d"
        "&teamid=0&districtid=0&gamedays=-1&dog=&levelid=-1" % (SEASON, SUBSERIE))
-levels = json.loads(subprocess.run(["curl", "-fsS", "-m", "30", "-H", "accept: application/json", url],
-                                   check=True, capture_output=True).stdout)
+haku = subprocess.run(["curl", "--fail-with-body", "-sS", "-m", "30", "-H", "accept: application/json", url],
+                      stdout=subprocess.PIPE, text=True)  # curlin virhe näkyy lokissa
+if haku.returncode:
+    raise SystemExit("Haku epäonnistui. Palvelimen vastaus: " + haku.stdout[:800])
+levels = json.loads(haku.stdout)
 now = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Helsinki"))
 games = sorted(([g["GameID"], g["GameDateDB"], g["GameTime"][:5], g["HomeTeamAbbrv"], g["AwayTeamAbbrv"], g["RinkName"]]
                 for l in levels for g in l["Games"] if g["GameDateDB"] >= now.date().isoformat()),
