@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [pohja.html, paivita.py, .github/workflows/paivita.yml]
+    paths: [index.html, "*/index.html", .github/workflows/paivita.yml]
 
 concurrency:
   group: paivita
@@ -19,8 +19,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - run: python3 paivita.py
+      # Push julkaisee repossa olevat sivut sellaisinaan, muut ajot hakevat ottelut ensin
+      - if: github.event_name != 'push'
+        run: python3 paivita.py
       - name: Tallenna index.html repoon
+        if: github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
